@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marker Report - Part Entry ERP</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .report-header {
+    text-align: center; margin-bottom: 20px; padding: 20px;
+    background: #1a1b1f; border: 1px solid #2a2b30; border-radius: 12px;
+  }
+  .report-header h1 { font-size: 22px; color: #fff; font-weight: 700; margin-bottom: 4px; }
+  .report-header p { font-size: 13px; color: #b8b8d0; margin-bottom: 4px; }
+  .report-header h2 { font-size: 16px; color: #4d8aea; margin-top: 10px; font-weight: 700; letter-spacing: 1px; }
+
+  .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+  .filter-row select {
+    padding: 8px 12px; background: #121316; border: 1px solid #2a2b30;
+    border-radius: 6px; color: #fff; font-size: 13px; outline: none;
+    min-width: 130px; flex: 1;
+  }
+  .filter-row select:focus { border-color: #4d8aea; }
+  .filter-row select option { background: #1a1b1f; color: #fff; }
+
+  .filter-buttons { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+  .filter-buttons button {
+    padding: 10px 22px; border: none; border-radius: 24px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn-apply { background: #4d8aea; color: #fff; }
+  .btn-clear { background: #2a2b30; color: #b8b8d0; }
+  .btn-pdf { background: #2ecc71; color: #fff; }
+
+  .report-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid #2a2b30; }
+  .report-table { width: 100%; border-collapse: collapse; background: #1a1b1f; min-width: 1600px; }
+  .report-table thead th {
+    background: #c6e0b4; color: #000; font-size: 11px;
+    text-transform: uppercase; font-weight: 700;
+    padding: 10px 6px; border: 1px solid #000;
+    white-space: nowrap; text-align: center;
+  }
+  .report-table tbody td {
+    padding: 8px 6px; border: 1px solid #353740;
+    font-size: 12px; color: #d1d1d6;
+    text-align: center; white-space: nowrap;
+  }
+  .report-table tbody tr:hover { background: #1f2025; }
+
+  .report-stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px; margin-bottom: 20px;
+  }
+  .report-stat-card {
+    background: #1a1b1f; padding: 16px; border-radius: 10px;
+    border: 1px solid #2a2b30; border-left: 4px solid #4d8aea;
+  }
+  .report-stat-card h3 {
+    font-size: 11px; color: #8e8f96;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .report-stat-card h2 { font-size: 24px; color: #fff; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div id="dashboard">
+  <div class="overlay" id="overlay" onclick="closeSidebarMobile()"></div>
+  <button class="toggle-btn" id="toggleBtn" onclick="toggleSidebar()">☰</button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">PART <span>ENTRY</span></div>
+    <nav class="sidebar-nav">
+      <a href="index.html">Dashboard</a>
+      <a href="new-entry.html">New Entry</a>
+      <a href="index.html">Part List</a>
+
+      <a class="has-submenu" onclick="toggleSubmenu(this)">
+        Excess Cutting <span class="arrow">▶</span>
+      </a>
+      <div class="submenu" id="excessSubmenu">
+        <a href="excess.html">Excess Cut Entry</a>
+        <a href="excess-view.html">View Data</a>
+        <a href="report.html">Reports</a>
+      </div>
+
+      <a class="has-submenu open" onclick="toggleSubmenu(this)">
+        Marker <span class="arrow">▶</span>
+      </a>
+      <div class="submenu open" id="markerSubmenu">
+        <a href="marker-entry.html">Marker Entry</a>
+        <a href="marker-view.html">View Data</a>
+        <a href="marker-report.html" class="active">Marker Report</a>
+      </div>
+
+      <a href="settings.html">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><span id="userRole">Operator</span></div>
+      <button id="logout">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <div class="topbar">
+      <h1>Marker Report</h1>
+    </div>
+
+    <div class="report-header">
+      <h1>GMS TEXTILES LTD</h1>
+      <p>TANSUTRAPUR, KALIAKAIR, GAZIPUR</p>
+      <h2>MARKER REPORT</h2>
+    </div>
+
+    <div class="entry">
+      <h2>Filters</h2>
+      <div class="filter-row">
+        <select id="filterMonth"><option value="">All Month</option></select>
+        <select id="filterOperator"><option value="">All Name</option></select>
+        <select id="filterBuyer"><option value="">All Buyer</option></select>
+        <select id="filterStyle"><option value="">All Style</option></select>
+        <select id="filterItem"><option value="">All Item</option></select>
+        <select id="filterColour"><option value="">All Colour</option></select>
+        <select id="filterFloor"><option value="">All Floor</option></select>
+        <select id="filterTable"><option value="">All Table</option></select>
+      </div>
+      <div class="filter-buttons">
+        <button class="btn-apply" onclick="applyFilters()">Apply Filters</button>
+        <button class="btn-clear" onclick="clearFilters()">Clear</button>
+        <button class="btn-pdf" onclick="exportReportPDF()">Export PDF</button>
+      </div>
+    </div>
+
+    <div class="report-stats">
+      <div class="report-stat-card"><h3>Total Entries</h3><h2 id="statEntries">0</h2></div>
+      <div class="report-stat-card"><h3>Total Marker PCS</h3><h2 id="statPcs">0</h2></div>
+      <div class="report-stat-card"><h3>Avg Marker Eff.</h3><h2 id="statEff">0%</h2></div>
+      <div class="report-stat-card"><h3>Total Save/Over</h3><h2 id="statSaveOver">0</h2></div>
+    </div>
+
+    <div class="entry">
+      <h2>Report Data</h2>
+      <div class="report-table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Date</th><th>Month</th><th>Name</th><th>S/R</th><th>Buyer</th>
+              <th>Style</th><th>Item</th><th>Colour</th><th>Batch</th><th>Floor</th>
+              <th>Table</th><th>Ratio</th><th>Marker PCS</th><th>GSM</th><th>Dia</th>
+              <th>Length</th><th>Marker Efficiency</th><th>Booking Efficiency</th>
+              <th>Marker Consumption</th><th>Booking Consumption</th>
+              <th>Save/Over</th><th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="reportTable">
+            <tr><td colspan="22" style="padding:40px; text-align:center;">Select filters and click Apply Filters</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script type="module" src="marker-report.js"></script>
+<script>
+  function toggleSubmenu(el) {
+    el.classList.toggle('open');
+    const sub = el.nextElementSibling;
+    if (sub) sub.classList.toggle('open');
+  }
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const btn = document.getElementById('toggleBtn');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 900) { sidebar.classList.toggle('open'); overlay.classList.toggle('active'); }
+    else { sidebar.classList.toggle('hidden'); main.classList.toggle('full'); btn.classList.toggle('shifted'); }
+  }
+  function closeSidebarMobile() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('active');
+  }
+  window.addEventListener('resize', () => {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const btn = document.getElementById('toggleBtn');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 900) {
+      sidebar.classList.remove('hidden'); main.classList.remove('full'); btn.classList.remove('shifted'); overlay.classList.remove('active');
+    } else {
+      sidebar.classList.remove('open'); overlay.classList.remove('active');
+    }
+  });
+  function showToast(message, type = 'success') {
+    let container = document.getElementById('toastContainer');
+    if (!container) { container = document.createElement('div'); container.id = 'toastContainer'; document.body.appendChild(container); }
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML = `<span class="toast-msg">${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+  }
+  window.showToast = showToast;
+</script>
+</body>
+</html>
