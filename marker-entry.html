@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marker Entry - Part Entry ERP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="dashboard">
+  <div class="overlay" id="overlay" onclick="closeSidebarMobile()"></div>
+  <button class="toggle-btn" id="toggleBtn" onclick="toggleSidebar()">☰</button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">PART <span>ENTRY</span></div>
+    <nav class="sidebar-nav">
+      <a href="index.html">Dashboard</a>
+      <a href="new-entry.html">New Entry</a>
+      <a href="index.html">Part List</a>
+
+      <a class="has-submenu" onclick="toggleSubmenu(this)">
+        Excess Cutting <span class="arrow">▶</span>
+      </a>
+      <div class="submenu" id="excessSubmenu">
+        <a href="excess.html">Excess Cut Entry</a>
+        <a href="excess-view.html">View Data</a>
+        <a href="report.html">Reports</a>
+      </div>
+
+      <a class="has-submenu open" onclick="toggleSubmenu(this)">
+        Marker <span class="arrow">▶</span>
+      </a>
+      <div class="submenu open" id="markerSubmenu">
+        <a href="marker-entry.html" class="active">Marker Entry</a>
+        <a href="marker-view.html">View Data</a>
+        <a href="marker-report.html">Marker Report</a>
+      </div>
+
+      <a href="settings.html">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><span id="userRole">Operator</span></div>
+      <button id="logout">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <div class="topbar">
+      <h1>Marker Entry</h1>
+    </div>
+
+    <div class="entry">
+      <h2>Enter Marker Information</h2>
+
+      <div class="form-row">
+
+        <div class="form-group">
+          <label>Date</label>
+          <input id="markerDate" type="date" class="date-input">
+        </div>
+
+        <div class="form-group">
+          <label>Month</label>
+          <input id="markerMonth" type="text" readonly>
+        </div>
+
+        <div class="form-group">
+          <label>Name (Operator)</label>
+          <select id="operatorName"><option value="">Select Operator</option></select>
+        </div>
+
+        <div class="form-group">
+          <label>Company</label>
+          <select id="srCompany"><option value="">Select Company</option></select>
+        </div>
+
+        <div class="form-group">
+          <label>SR Number</label>
+          <input id="srNumberInput" type="number" placeholder="Enter SR Number">
+        </div>
+
+        <div class="form-group">
+          <label>Full SR No (Auto)</label>
+          <input id="srFull" type="text" readonly placeholder="Auto generate">
+        </div>
+
+        <div class="form-group">
+          <label>Buyer</label>
+          <select id="buyerName"><option value="">Select Buyer</option></select>
+        </div>
+
+        <div class="form-group">
+          <label>Style</label>
+          <input id="styleNo" type="text" placeholder="Enter Style">
+        </div>
+
+        <div class="form-group">
+          <label>Item</label>
+          <select id="itemName"><option value="">Select Item</option></select>
+        </div>
+
+        <div class="form-group">
+          <label>Colour</label>
+          <input id="colour" type="text" placeholder="Enter Colour">
+        </div>
+
+        <div class="form-group">
+          <label>Batch</label>
+          <input id="batch" type="text" placeholder="Batch">
+        </div>
+
+        <div class="form-group">
+          <label>Floor</label>
+          <select id="floor"><option value="">Select Floor</option></select>
+        </div>
+
+        <div class="form-group">
+          <label>Table</label>
+          <select id="tableNo"><option value="">Select Table</option></select>
+        </div>
+
+        <div class="form-group">
+          <label>Ratio</label>
+          <input id="ratio" type="text" placeholder="e.g. M-1 L-1 XL-1">
+        </div>
+
+        <div class="form-group">
+          <label>Marker PCS</label>
+          <input id="markerPcs" type="number" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label>GSM</label>
+          <input id="gsm" type="number" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label>Dia</label>
+          <input id="dia" type="number" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label>Length</label>
+          <input id="length" type="number" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label>Marker Efficiency (%)</label>
+          <input id="markerEfficiency" type="number" step="0.01" placeholder="e.g. 85.98">
+        </div>
+
+        <div class="form-group">
+          <label>Booking Efficiency (%)</label>
+          <input id="bookingEfficiency" type="number" step="0.01" placeholder="e.g. 90.00">
+        </div>
+
+        <div class="form-group">
+          <label>Marker Consumption</label>
+          <input id="markerConsumption" type="number" step="0.01" placeholder="e.g. 3.97">
+        </div>
+
+        <div class="form-group">
+          <label>Booking Consumption</label>
+          <input id="bookingConsumption" type="number" step="0.01" placeholder="e.g. 4.64">
+        </div>
+
+        <div class="form-group">
+          <label>Save/Over (Auto)</label>
+          <input id="saveOver" type="text" readonly placeholder="Auto calculate">
+        </div>
+
+        <div class="form-group">
+          <label>Remarks</label>
+          <input id="remarks" type="text" placeholder="Remarks">
+        </div>
+
+      </div>
+
+      <button id="saveMarker">Save Marker</button>
+      <button id="cancelEdit" style="display:none; background:#e74c3c;">Cancel Edit</button>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="marker-entry.js"></script>
+<script>
+  function toggleSubmenu(el) {
+    el.classList.toggle('open');
+    const sub = el.nextElementSibling;
+    if (sub) sub.classList.toggle('open');
+  }
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const btn = document.getElementById('toggleBtn');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 900) { sidebar.classList.toggle('open'); overlay.classList.toggle('active'); }
+    else { sidebar.classList.toggle('hidden'); main.classList.toggle('full'); btn.classList.toggle('shifted'); }
+  }
+  function closeSidebarMobile() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('active');
+  }
+  window.addEventListener('resize', () => {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const btn = document.getElementById('toggleBtn');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 900) {
+      sidebar.classList.remove('hidden'); main.classList.remove('full'); btn.classList.remove('shifted'); overlay.classList.remove('active');
+    } else {
+      sidebar.classList.remove('open'); overlay.classList.remove('active');
+    }
+  });
+  function showToast(message, type = 'success') {
+    let container = document.getElementById('toastContainer');
+    if (!container) { container = document.createElement('div'); container.id = 'toastContainer'; document.body.appendChild(container); }
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML = `<span class="toast-msg">${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+  }
+  window.showToast = showToast;
+</script>
+</body>
+</html>
