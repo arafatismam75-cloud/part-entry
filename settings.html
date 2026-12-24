@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - Dropdown Manager</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 20px; border-bottom: 1px solid #2a2b30;
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    padding: 10px 18px; background: #1a1b1f; color: #b8b8d0;
+    border: 1px solid #2a2b30; border-radius: 8px;
+    cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .tab-btn:hover { background: #232429; color: #fff; }
+  .tab-btn.active { background: #4d8aea; color: #fff; border-color: #4d8aea; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .add-row { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+  .add-row input {
+    flex: 1; min-width: 200px; padding: 12px 14px;
+    background: #121316; border: 1px solid #2a2b30;
+    border-radius: 8px; color: #fff; font-size: 14px; outline: none;
+  }
+  .add-row input:focus { border-color: #4d8aea; }
+  .add-row button {
+    padding: 12px 24px; background: #4d8aea; color: #fff;
+    border: none; border-radius: 24px; font-size: 14px;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .add-row button:hover { background: #3b75d4; }
+</style>
+</head>
+<body>
+
+<div id="dashboard">
+  <div class="overlay" id="overlay" onclick="closeSidebarMobile()"></div>
+  <button class="toggle-btn" id="toggleBtn" onclick="toggleSidebar()">☰</button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">PART <span>ENTRY</span></div>
+    <nav class="sidebar-nav">
+      <a href="index.html">Dashboard</a>
+      <a href="new-entry.html">New Entry</a>
+      <a href="index.html">Part List</a>
+
+      <a class="has-submenu" onclick="toggleSubmenu(this)">
+        Excess Cutting <span class="arrow">▶</span>
+      </a>
+      <div class="submenu" id="excessSubmenu">
+        <a href="excess.html">Excess Cut Entry</a>
+        <a href="excess-view.html">View Data</a>
+        <a href="report.html">Reports</a>
+      </div>
+
+      <a class="has-submenu open" onclick="toggleSubmenu(this)">
+        Marker <span class="arrow">▶</span>
+      </a>
+      <div class="submenu open" id="markerSubmenu">
+        <a href="marker-entry.html">Marker Entry</a>
+        <a href="marker-view.html">View Data</a>
+        <a href="marker-report.html">Marker Report</a>
+      </div>
+
+      <a href="settings.html" class="active">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><span id="userRole">Operator</span></div>
+      <button id="logout">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <div class="topbar">
+      <h1>Settings - Dropdown Manager</h1>
+    </div>
+
+    <div class="entry">
+      <h2>Manage Dropdowns</h2>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('buyers', this)">Buyer</button>
+        <button class="tab-btn" onclick="switchTab('operators', this)">Operator</button>
+        <button class="tab-btn" onclick="switchTab('items', this)">Item</button>
+        <button class="tab-btn" onclick="switchTab('floors', this)">Floor</button>
+        <button class="tab-btn" onclick="switchTab('tables', this)">Table</button>
+        <button class="tab-btn" onclick="switchTab('companies', this)">Company</button>
+      </div>
+
+      <div class="tab-content active" id="tab-buyers">
+        <div class="add-row">
+          <input id="buyersInput" placeholder="Add Buyer Name">
+          <button onclick="saveItem('buyers')" id="buyersBtn">Add</button>
+        </div>
+        <table>
+          <thead><tr><th>SL</th><th>Name</th><th>Action</th></tr></thead>
+          <tbody id="buyersTable"><tr><td colspan="3" style="padding:20px; text-align:center;">Loading...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="tab-content" id="tab-operators">
+        <div class="add-row">
+          <input id="operatorsInput" placeholder="Add Operator Name">
+          <button onclick="saveItem('operators')" id="operatorsBtn">Add</button>
+        </div>
+        <table>
+          <thead><tr><th>SL</th><th>Name</th><th>Action</th></tr></thead>
+          <tbody id="operatorsTable"><tr><td colspan="3" style="padding:20px; text-align:center;">Loading...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="tab-content" id="tab-items">
+        <div class="add-row">
+          <input id="itemsInput" placeholder="Add Item Name">
+          <button onclick="saveItem('items')" id="itemsBtn">Add</button>
+        </div>
+        <table>
+          <thead><tr><th>SL</th><th>Name</th><th>Action</th></tr></thead>
+          <tbody id="itemsTable"><tr><td colspan="3" style="padding:20px; text-align:center;">Loading...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="tab-content" id="tab-floors">
+        <div class="add-row">
+          <input id="floorsInput" placeholder="Add Floor (e.g. C3)">
+          <button onclick="saveItem('floors')" id="floorsBtn">Add</button>
+        </div>
+        <table>
+          <thead><tr><th>SL</th><th>Name</th><th>Action</th></tr></thead>
+          <tbody id="floorsTable"><tr><td colspan="3" style="padding:20px; text-align:center;">Loading...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="tab-content" id="tab-tables">
+        <div class="add-row">
+          <input id="tablesInput" placeholder="Add Table (e.g. 1)">
+          <button onclick="saveItem('tables')" id="tablesBtn">Add</button>
+        </div>
+        <table>
+          <thead><tr><th>SL</th><th>Name</th><th>Action</th></tr></thead>
+          <tbody id="tablesTable"><tr><td colspan="3" style="padding:20px; text-align:center;">Loading...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="tab-content" id="tab-companies">
+        <div class="add-row">
+          <input id="companiesName" placeholder="Company Name">
+          <input id="companiesCode" placeholder="Code (e.g. GMST-FB-26)">
+          <button onclick="saveItem('companies')" id="companiesBtn">Add</button>
+        </div>
+        <table>
+          <thead><tr><th>SL</th><th>Name</th><th>Code</th><th>Action</th></tr></thead>
+          <tbody id="companiesTable"><tr><td colspan="4" style="padding:20px; text-align:center;">Loading...</td></tr></tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script type="module" src="settings.js"></script>
+<script>
+  function toggleSubmenu(el) {
+    el.classList.toggle('open');
+    const sub = el.nextElementSibling;
+    if (sub) sub.classList.toggle('open');
+  }
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const btn = document.getElementById('toggleBtn');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 900) { sidebar.classList.toggle('open'); overlay.classList.toggle('active'); }
+    else { sidebar.classList.toggle('hidden'); main.classList.toggle('full'); btn.classList.toggle('shifted'); }
+  }
+  function closeSidebarMobile() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('active');
+  }
+  window.addEventListener('resize', () => {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const btn = document.getElementById('toggleBtn');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 900) {
+      sidebar.classList.remove('hidden'); main.classList.remove('full'); btn.classList.remove('shifted'); overlay.classList.remove('active');
+    } else {
+      sidebar.classList.remove('open'); overlay.classList.remove('active');
+    }
+  });
+  function showToast(message, type = 'success') {
+    let container = document.getElementById('toastContainer');
+    if (!container) { container = document.createElement('div'); container.id = 'toastContainer'; document.body.appendChild(container); }
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML = `<span class="toast-msg">${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+  }
+  window.showToast = showToast;
+</script>
+</body>
+</html>
