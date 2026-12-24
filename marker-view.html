@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marker View Data - Part Entry ERP</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .search-with-btn { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .search-with-btn .search-wrap { flex: 1; min-width: 240px; position: relative; }
+  .search-with-btn input {
+    width: 100%; padding: 12px 16px; background: #121316;
+    border: 1px solid #2a2b30; border-radius: 24px; color: #fff;
+    font-size: 14px; outline: none;
+  }
+  .search-with-btn input:focus { border-color: #4d8aea; }
+  .search-with-btn .search-btn {
+    padding: 12px 28px; background: #4d8aea; color: #fff;
+    border: none; border-radius: 24px; font-size: 14px;
+    font-weight: 600; cursor: pointer;
+  }
+  .search-with-btn .search-btn:hover { background: #3b75d4; }
+  .search-with-btn .clear-btn {
+    padding: 12px 20px; background: #2a2b30; color: #b8b8d0;
+    border: none; border-radius: 24px; font-size: 14px;
+    font-weight: 600; cursor: pointer;
+  }
+  .search-with-btn .clear-btn:hover { background: #3a3b40; color: #fff; }
+
+  .pagination-bar {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 12px; margin-top: 25px; padding: 15px 0;
+  }
+  .pagination-info { font-size: 13px; color: #8e8f96; text-align: center; }
+  .pagination-info strong { color: #fff; }
+  .pagination-controls {
+    display: flex; gap: 4px; flex-wrap: wrap;
+    background: #1a1b1f; padding: 6px 10px;
+    border-radius: 12px; border: 1px solid #2a2b30;
+  }
+  .page-btn {
+    padding: 8px 12px; background: transparent; color: #b8b8d0;
+    border: 1px solid #2a2b30; border-radius: 8px;
+    cursor: pointer; font-size: 13px; font-weight: 600;
+    min-width: 36px;
+  }
+  .page-btn:hover:not(:disabled):not(.dots) {
+    background: #232429; color: #fff; border-color: #4d8aea;
+  }
+  .page-btn.active { background: #4d8aea; color: #fff; border-color: #4d8aea; }
+  .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .page-btn.dots { border: none; cursor: default; min-width: auto; }
+</style>
+</head>
+<body>
+
+<div id="dashboard">
+  <div class="overlay" id="overlay" onclick="closeSidebarMobile()"></div>
+  <button class="toggle-btn" id="toggleBtn" onclick="toggleSidebar()">☰</button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">PART <span>ENTRY</span></div>
+    <nav class="sidebar-nav">
+      <a href="index.html">Dashboard</a>
+      <a href="new-entry.html">New Entry</a>
+      <a href="index.html">Part List</a>
+
+      <a class="has-submenu" onclick="toggleSubmenu(this)">
+        Excess Cutting <span class="arrow">▶</span>
+      </a>
+      <div class="submenu" id="excessSubmenu">
+        <a href="excess.html">Excess Cut Entry</a>
+        <a href="excess-view.html">View Data</a>
+        <a href="report.html">Reports</a>
+      </div>
+
+      <a class="has-submenu open" onclick="toggleSubmenu(this)">
+        Marker <span class="arrow">▶</span>
+      </a>
+      <div class="submenu open" id="markerSubmenu">
+        <a href="marker-entry.html">Marker Entry</a>
+        <a href="marker-view.html" class="active">View Data</a>
+        <a href="marker-report.html">Marker Report</a>
+      </div>
+
+      <a href="settings.html">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><span id="userRole">Operator</span></div>
+      <button id="logout">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <div class="topbar">
+      <h1>Marker View Data</h1>
+      <button class="btn-primary" onclick="exportMarkerPDF()" style="margin:0; padding:10px 22px; font-size:14px;">Export PDF</button>
+    </div>
+
+    <div class="entry">
+      <h2>All Marker Entries</h2>
+
+      <div class="search-with-btn">
+        <div class="search-wrap">
+          <input id="markerSearchBox" placeholder="Search SR / Buyer / Style / Item...">
+        </div>
+        <button class="search-btn" onclick="applySearch()">Search</button>
+        <button class="clear-btn" onclick="clearSearch()">Clear</button>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th>Date</th>
+              <th>Month</th>
+              <th>Name</th>
+              <th>S/R</th>
+              <th>Buyer</th>
+              <th>Style</th>
+              <th>Item</th>
+              <th>Colour</th>
+              <th>Batch</th>
+              <th>Floor</th>
+              <th>Table</th>
+              <th>Ratio</th>
+              <th>Marker PCS</th>
+              <th>GSM</th>
+              <th>Dia</th>
+              <th>Length</th>
+              <th>Marker Eff.</th>
+              <th>Booking Eff.</th>
+              <th>Marker Cons.</th>
+              <th>Booking Cons.</th>
+              <th>Save/Over</th>
+              <th>Remarks</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="markerTable">
+            <tr><td colspan="24" style="padding:30px; text-align:center;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <div class="pagination-info" id="paginationInfo">Loading...</div>
+        <div class="pagination-controls" id="paginationControls"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script type="module" src="marker-view.js"></script>
+<script>
+  function toggleSubmenu(el) {
+    el.classList.toggle('open');
+    const sub = el.nextElementSibling;
+    if (sub) sub.classList.toggle('open');
+  }
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const btn = document.getElementById('toggleBtn');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 900) { sidebar.classList.toggle('open'); overlay.classList.toggle('active'); }
+    else { sidebar.classList.toggle('hidden'); main.classList.toggle('full'); btn.classList.toggle('shifted'); }
+  }
+  function closeSidebarMobile() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('active');
+  }
+  window.addEventListener('resize', () => {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const btn = document.getElementById('toggleBtn');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 900) {
+      sidebar.classList.remove('hidden'); main.classList.remove('full'); btn.classList.remove('shifted'); overlay.classList.remove('active');
+    } else {
+      sidebar.classList.remove('open'); overlay.classList.remove('active');
+    }
+  });
+  function showToast(message, type = 'success') {
+    let container = document.getElementById('toastContainer');
+    if (!container) { container = document.createElement('div'); container.id = 'toastContainer'; document.body.appendChild(container); }
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML = `<span class="toast-msg">${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+  }
+  window.showToast = showToast;
+</script>
+</body>
+</html>
